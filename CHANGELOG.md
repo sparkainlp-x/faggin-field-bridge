@@ -1,5 +1,70 @@
 # Changelog — Faggin Field Bridge
 
+## 0.30.0 (2026-11-22)
+
+Faggin P2 + P3 on the frozen seeds, and the
+(xcviii) durable fix (Jean's directive, refined
+2026-11-17: "Do all logic by value"). Two new
+claims, preregistered in
+docs/preregistration-v0.30.0.md BEFORE the
+evaluation run — one of two passes, one fails
+honestly. Full suite: 611 passed (609 existing
++ 2 new tests, `test_claim_cxi_n200_passes`
+and `test_claim_cxii_plateau_fails_honestly`
+in tests/test_spooky_symmetry.py), 0 failures,
+under Python 3.11 / NumPy 2.4.6 (236.74s). Running totals:
+through v0.29.0 the tree had 110 claims
+measured, 34 failed; v0.30.0 brings the totals
+to 112 claims measured, 35 failed — the failed
+count rises by one because (cxii) fails honestly.
+(cxi) P2 — n=200 counts claim — PASSES: plain
+n=200 stored Pearson <= -0.90 on 5/5 frozen
+seeds [2718, 31415, 40961, 51977, 65521]
+(-0.9172 / -0.9178 / -0.9284 / -0.9330 /
+-0.9334), vs V4-full 3/5 [2718, 31415, 51977],
+so n=200 passes >= as many seeds as V4-full on
+the preregistered directional bar (5 >= 3). The
+copy-count reading is confirmed: with 200
+copies the (xxxii) miss disappears entirely —
+every seed passes, including 65521, which fails
+under plain, V4-full and n=20 alike — so the
+miss was finite-sample noise, not saturation,
+and the V4-full rescue was (at least in part)
+a copy-count effect. The full 8-bar check
+agrees: plain n=200 passes 5/5, V4-full +
+frozen calibrator 2/5. The V4-full and n=20
+columns reproduce the (cx) record exactly.
+(cxii) P3 — plateau decomposition to sigma =
+3.0 — FAILS honestly: the level leg passes on
+all 5 seeds (by sigma = 3.0 both mean D and
+mean C sit at the random-state level, within
+0.05 of 0.5), but the flatness leg fails on all
+5 — mean D is still 0.55-0.59 at sigma = 1.0
+and drifts down 0.054-0.069 by sigma = 3.0,
+above the frozen 0.05 bar, while mean C is
+flat (0.002-0.038). The decomposition is the
+finding: the plateau level is reached by sigma
+= 3.0, but D is still descending at sigma =
+1.0 — the file-seed record's "sits on the
+plateau at sigma = 1.0" does not hold for D.
+The D flatness misses the bar by 0.004-0.019,
+a thin but real miss (5-7x the ~0.01 standard
+error of the 200-copy mean); the bar was not
+moved. (xcviii) durable fix: the test's floor
+pins are widened from a 5% relative band around
+6.57e-09 to an order-of-magnitude band [1e-9,
+1e-7] — the floor is a magnitude, not a
+constant (it moved 3.5x between NumPy/LAPACK
+builds and turned the CI red in v0.29.0;
+measured 6.57e-09 under NumPy 2.4.6 and
+9.19e-09 under NumPy 1.26.4, both inside the
+band). The claim's 1e-12 bar and the FAIL
+verdict are unchanged. The CI workflow pins
+NumPy to 2.4.6 as secondary hardening; the
+band, not the pin, is the durable fix. No
+scalar Φ is computed anywhere; E = hν is not
+used; no new physics is imported.
+
 ## 0.29.0 (2026-11-20)
 
 Blind fresh-seed head-to-head: plain n=20 vs

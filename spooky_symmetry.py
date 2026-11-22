@@ -53,6 +53,20 @@
 #     "inversion" description carries the seed
 #     caveat.
 #
+# (cxi) P2 (v0.30.0) — n=200 counts claim: plain
+#     n=200 passes >= as many frozen seeds as
+#     V4-full on stored Pearson <= -0.90, the
+#     copy-count question the (cx) tie leaves
+#     open. (cxii) P3 (v0.30.0) — plateau
+#     decomposition to sigma = 3.0: the plain
+#     n=200 stored sweep is flat from sigma = 1.0
+#     to 3.0 within 0.05 and sits at the
+#     random-state level (D, C within 0.05 of
+#     0.5) on every frozen seed. Both preregistered
+#     in docs/preregistration-v0.30.0.md before
+#     evaluation, on the same frozen seeds as
+#     (cx).
+#
 # Honesty, stated up front:
 #   - (cvii) is a statistical claim on 5-copy (and
 #     orbit-averaged) means, like (xxxii)/(xci)/
@@ -129,6 +143,31 @@ ALL_SEEDS = CALIBRATION_SEEDS + EVALUATION_SEEDS
 # Second evaluation set: fresh seeds, already seen
 # by the exploration pilots (blinding note).
 FRESH_SEEDS = (5, 99, 2, 777, 2024)
+
+# Faggin P2/P3 (v0.30.0): the frozen seeds from
+# (cx), reserved for these claims in
+# docs/preregistration-v0.29.0.md before any of
+# them was measured. The (cx) Pearson values on
+# these seeds are already on the record; the n=200
+# Pearson and the sigma > 1.0 plateau values are
+# new (see docs/preregistration-v0.30.0.md).
+FROZEN_P2_P3_SEEDS = (2718, 31415, 40961, 51977, 65521)
+# P2/P3 copy count: 10x the n=20 control, the same
+# estimator both claims use.
+N200_COPIES = 200
+# P3 extended sigma grid: the standard grid plus
+# 1.5, 2.0, 3.0 — the plateau decomposition runs
+# out to sigma = 3.0.
+EXTENDED_SIGMA_GRID = [0.0, 0.01, 0.05, 0.1, 0.25,
+                       0.5, 1.0, 1.5, 2.0, 3.0]
+# P3 plateau bars, frozen from the published
+# file-seed record (mean D -> 0.5, mean C ->
+# ~0.51): flatness and level, each 0.05. The band
+# covers the ~0.51 C level and is wide against
+# the ~0.01 standard error of the 200-copy mean.
+PLATEAU_TOL = 0.05
+PLATEAU_D_LEVEL = 0.5
+PLATEAU_C_LEVEL = 0.5
 
 # ---------------------------------------------------------------------------
 # Thresholds (frozen; never moved after the run)
@@ -323,6 +362,101 @@ def fresh_rescue_table(seeds=None):
             "n20_8bar_passes": bool(n20_8bar),
             "v4_cal_delta_stored": float(cal_s["delta"]),
             "v4_cal_delta_opposite": float(cal_o["delta"]),
+        })
+    return rows
+
+
+def fresh_n200_table(seeds=None):
+    """(cxi) P2 — stored Pearson plain / V4-full /
+    n=200 per frozen seed, plus the full 8-bar
+    checks.
+
+    The n=200 column is new: plain_n_copies_sweep
+    with 200 copies extends the same RNG stream,
+    so the first 20 draws are the n=20 draws. The
+    plain and V4-full columns re-measure the (cx)
+    table through the same production function
+    (fresh_rescue_table), so the V4-full reference
+    count is reproduced, not re-fitted. The 8-bar
+    check is all four (xxxii) bars on both
+    directions (stored, opposite): V4-full +
+    frozen calibrator rule, and plain n=200
+    copies. Reported alongside the Pearson counts,
+    not gated by them — the same pattern as (cx).
+    """
+    seeds = list(FROZEN_P2_P3_SEEDS if seeds is None else seeds)
+    base = fresh_rescue_table(seeds)
+    rows = []
+    for r in base:
+        seed = r["seed"]
+        n200 = ss.plain_n_copies_sweep(seed, 0.0, N200_COPIES)
+        n200_8bar = True
+        for theta in (0.0, math.pi / 2):
+            s = ss.plain_n_copies_sweep(seed, theta,
+                                        N200_COPIES)
+            n200_8bar = n200_8bar and (
+                s["pearson_d_c"] <= PEARSON_D_C_MAX
+                and s["spearman_d_c"] <= -0.90
+                and s["d_range"] >= 0.25
+                and s["c_range"] >= 0.25)
+        rows.append({
+            **r,
+            "n200_pearson": float(n200["pearson_d_c"]),
+            "n200_passes": bool(
+                n200["pearson_d_c"] <= PEARSON_D_C_MAX),
+            "n200_8bar_passes": bool(n200_8bar),
+        })
+    return rows
+
+
+def plateau_table(seeds=None):
+    """(cxii) P3 — plateau decomposition to sigma =
+    3.0 per frozen seed.
+
+    The plain stored sweep with n=200 copies (the
+    same estimator P2 uses — the 5-copy mean is
+    too noisy for a 0.05 plateau band; with n=200
+    the standard error is ~0.01) over the extended
+    sigma grid, out to sigma = 3.0. Per seed the
+    mean D and mean C at sigma = 1.0 and sigma =
+    3.0, the flatness (how much the curve moves
+    from 1.0 to 3.0) and the level (how far the
+    sigma = 3.0 values sit from the random-state
+    level 0.5). The two legs decompose the
+    plateau: flatness (it stopped moving) and
+    level (where it stopped).
+    """
+    seeds = list(FROZEN_P2_P3_SEEDS if seeds is None else seeds)
+    rows = []
+    for seed in seeds:
+        sweep = wd.noisy_direction_sweep(
+            seed, 0.0, sigmas=EXTENDED_SIGMA_GRID,
+            n_copies=N200_COPIES)
+        by_sigma = {r["sigma"]: r for r in sweep["rows"]}
+        d1 = by_sigma[1.0]["mean_D"]
+        c1 = by_sigma[1.0]["mean_concurrence"]
+        d3 = by_sigma[3.0]["mean_D"]
+        c3 = by_sigma[3.0]["mean_concurrence"]
+        flat_d = abs(d3 - d1)
+        flat_c = abs(c3 - c1)
+        level_d = abs(d3 - PLATEAU_D_LEVEL)
+        level_c = abs(c3 - PLATEAU_C_LEVEL)
+        rows.append({
+            "seed": int(seed),
+            "mean_D_sigma_1": float(d1),
+            "mean_C_sigma_1": float(c1),
+            "mean_D_sigma_3": float(d3),
+            "mean_C_sigma_3": float(c3),
+            "flat_D": float(flat_d),
+            "flat_C": float(flat_c),
+            "level_D": float(level_d),
+            "level_C": float(level_c),
+            "flatness_passes": bool(
+                flat_d <= PLATEAU_TOL
+                and flat_c <= PLATEAU_TOL),
+            "level_passes": bool(
+                level_d <= PLATEAU_TOL
+                and level_c <= PLATEAU_TOL),
         })
     return rows
 

@@ -1440,13 +1440,82 @@ seeds; the freeze covers this tree only, not Git
 history or other repos — and it corrects the
 v0.28.0 preregistration's inaccurate "never
 used" line about {5, 99, 2, 777, 2024}. P2/P3
-(n=200 claims + plateau decomposition) are
+(n=200 claims + plateau decomposition) were
 reserved as future claims on the same frozen
-seeds; not built or evaluated. No scalar Φ is
-computed anywhere.
+seeds; they are built and measured in v0.30.0
+below. No scalar Φ is computed anywhere.
 
 Run `spooky_symmetry.main()` for the tables and
 the verdict, or see REPORT.md §35.
+
+## Faggin P2 + P3 (v0.30.0)
+
+The two claims reserved in v0.29.0 on the same
+frozen seeds {2718, 31415, 40961, 51977, 65521},
+plus the (xcviii) durable fix. Preregistered in
+docs/preregistration-v0.30.0.md BEFORE the
+evaluation run. The (cx) Pearson values on these
+seeds are already on the record; the n=200
+Pearson and the sigma > 1.0 plateau values are
+new — the bars were frozen from the (cx) pattern
+and the published file-seed plateau record, not
+from any measurement on these seeds.
+
+| Module | What it measures | Claim | Verdict |
+|---|---|---|---|
+| `spooky_symmetry.py` | Stored Pearson plain / V4-full / n=200 on the frozen seeds {2718, 31415, 40961, 51977, 65521}, plus the full 8-bar checks reported alongside | (cxi) P2 — n=200 counts claim | **PASS** |
+| `spooky_symmetry.py` | Plain n=200 stored sweep extended to sigma = 3.0 on the frozen seeds {2718, 31415, 40961, 51977, 65521}: flatness from sigma = 1.0 to 3.0, and level vs the random-state values | (cxii) P3 — plateau decomposition to sigma = 3.0 | **FAIL** |
+
+Headline numbers: **1/2 pass — the copy-count
+reading is confirmed, and the plateau is not
+what the file-seed record says it is at sigma =
+1.0.** (cxi) plain n=200 stored Pearson <= -0.90
+on 5/5 frozen seeds [2718, 31415, 40961, 51977,
+65521] (-0.9172 / -0.9178 / -0.9284 / -0.9330 /
+-0.9334), vs V4-full 3/5 [2718, 31415, 51977],
+so n=200 passes >= as many seeds as V4-full on
+the preregistered directional bar (5 >= 3). With
+200 copies the (xxxii) miss disappears entirely
+— every seed passes, including 65521, which
+fails under plain, V4-full and n=20 alike — so
+the miss was finite-sample noise, not saturation,
+and the V4-full rescue was (at least in part) a
+copy-count effect. The full 8-bar check agrees:
+plain n=200 passes 5/5, V4-full + frozen
+calibrator 2/5. The V4-full and n=20 columns
+reproduce the (cx) record exactly. (cxii) the
+plateau decomposition FAILS honestly: the level
+leg passes on all 5 seeds (by sigma = 3.0 both
+mean D and mean C sit at the random-state level,
+within 0.05 of 0.5), but the flatness leg fails
+on all 5 — mean D is still 0.55-0.59 at sigma =
+1.0 and drifts down 0.054-0.069 by sigma = 3.0,
+above the frozen 0.05 bar, while mean C is flat
+(0.002-0.038). The D curve is still descending
+at sigma = 1.0; the file-seed record's "sits on
+the plateau at sigma = 1.0" does not hold for D.
+The D flatness misses the bar by 0.004-0.019, a
+thin but real miss (5-7x the ~0.01 standard
+error of the 200-copy mean); the bar was not
+moved. (xcviii) durable fix: the test's floor
+pins are widened from a 5% relative band around
+6.57e-09 to an order-of-magnitude band [1e-9,
+1e-7] — the floor is a magnitude, not a
+constant (it moved 3.5x between NumPy/LAPACK
+builds and turned the CI red in v0.29.0;
+measured 6.57e-09 under NumPy 2.4.6 and
+9.19e-09 under NumPy 1.26.4, both inside the
+band). The claim's 1e-12 bar and the FAIL
+verdict are unchanged. The CI workflow pins
+NumPy to 2.4.6 as secondary hardening; the
+band, not the pin, is the durable fix. Running
+totals: 112 claims measured, 35 failed — the
+failed count rises by one because (cxii) fails
+honestly. The old verdicts stay on the record:
+(cviii), (xci), (xcii), (xxxii) and (xcviii) as
+originally stated. No scalar Φ is computed
+anywhere; E = hν is not used anywhere in this
+build; no new physics is imported.
 
 ## Maximum scientific outcome
 
@@ -1916,6 +1985,31 @@ not change; only the status derivation changes.
   update chain, not a cascade. All thresholds were
   preregistered before the evaluation run; none was
   moved. No scalar Φ is computed anywhere.
+- **v0.30.0:** one of two claims passes, one fails
+  honestly — and the headline is a split that
+  settles two questions at once. (cxi) P2: plain
+  n=200 stored Pearson <= -0.90 on 5/5 frozen
+  seeds (-0.9172 / -0.9178 / -0.9284 / -0.9330 /
+  -0.9334), vs V4-full 3/5, so the copy-count
+  reading is confirmed — with 200 copies the
+  (xxxii) miss disappears entirely, including
+  seed 65521, which fails under plain, V4-full
+  and n=20 alike; the miss was finite-sample
+  noise, not saturation. (cxii) P3: the plateau
+  decomposition FAILS honestly — the level leg
+  passes on all 5 seeds (by sigma = 3.0 both D
+  and C sit at the random-state level, within
+  0.05 of 0.5), but the flatness leg fails on all
+  5 (mean D drifts 0.054-0.069 from sigma = 1.0
+  to 3.0, above the frozen 0.05 bar; mean C is
+  flat). The D curve is still descending at sigma
+  = 1.0. The (xcviii) durable fix widens the
+  test's floor pins to an order-of-magnitude band
+  [1e-9, 1e-7]; the claim's 1e-12 bar and the
+  FAIL verdict are unchanged. Running totals: 112
+  claims measured, 35 failed — the failed count
+  rises by one because (cxii) fails honestly. No
+  scalar Φ is computed anywhere.
 - **v0.29.0:** one of one blind head-to-head claim
   passes — and the headline is a tie that confirms the
   correction. V4-full stored Pearson <= -0.90 on

@@ -6276,3 +6276,105 @@ pass. Classical emulation throughout; Faggin's
 metaphysics stays interpretive. No scalar Φ is
 computed anywhere; E = hν is not used anywhere
 in this build; no new physics is imported.
+
+## 36. Faggin P2 + P3 on the frozen seeds, and the (xcviii) durable fix (v0.30.0, measured 2026-11-22)
+
+Jean's directive, refined 2026-11-17: "Do all
+logic by value." The highest-value next build
+from the v0.29.0 launch is Faggin P2 + P3: the
+two claims reserved on the frozen seeds in the
+v0.29.0 preregistration, plus the (xcviii)
+durable fix. Two new claims, preregistered in
+docs/preregistration-v0.30.0.md BEFORE the
+evaluation run. One of two passes, one fails
+honestly. Two new tests
+(test_claim_cxi_n200_passes,
+test_claim_cxii_plateau_fails_honestly in
+tests/test_spooky_symmetry.py). Full suite: 611
+passed (609 existing + 2 new), 0 failures,
+under Python 3.11 / NumPy 2.4.6 (236.74s). Running
+totals: 112 claims measured, 35 failed — the
+failed count rises by one because (cxii) fails
+honestly.
+
+(cxi) P2 — n=200 counts claim — PASSES, and it
+settles the question the (cx) tie left open:
+whether the V4-full rescue is about copy count
+rather than orbit structure. Plain n=200 stored
+Pearson <= -0.90 on 5/5 frozen seeds [2718,
+31415, 40961, 51977, 65521] (-0.9172 / -0.9178
+/ -0.9284 / -0.9330 / -0.9334), vs V4-full 3/5
+[2718, 31415, 51977], so n=200 passes >= as
+many seeds as V4-full on the preregistered
+directional bar (5 >= 3). With 200 copies the
+(xxxii) miss disappears entirely — every seed
+passes, including 65521, which fails under
+plain, V4-full and n=20 alike. The miss was
+finite-sample noise, not saturation, and the
+V4-full rescue was (at least in part) a
+copy-count effect. The full 8-bar check agrees:
+plain n=200 passes 5/5, V4-full + frozen
+calibrator 2/5. The V4-full and n=20 columns
+reproduce the (cx) record exactly. The n=200
+sweep extends the same RNG stream (the first 20
+draws are the n=20 draws), so the comparison
+is on the same draws, not a new sample.
+
+(cxii) P3 — plateau decomposition to sigma =
+3.0 — FAILS honestly, and the decomposition is
+the finding. The level leg passes on all 5
+seeds: by sigma = 3.0 both mean D and mean C
+sit at the random-state level, within 0.05 of
+0.5 (D 0.4910-0.5264, C 0.4721-0.5117). But the
+flatness leg fails on all 5: mean D is still
+0.55-0.59 at sigma = 1.0 and drifts down
+0.054-0.069 by sigma = 3.0, above the frozen
+0.05 bar, while mean C is flat (0.002-0.038).
+The two components of the plateau behave
+differently — C is flat by sigma = 1.0, D is
+still descending. The file-seed record's "sits
+on the plateau at sigma = 1.0" does not hold
+for D. The D flatness misses the bar by
+0.004-0.019, a thin but real miss (5-7x the
+~0.01 standard error of the 200-copy mean);
+the bar was not moved. The measurement uses
+the plain n=200 stored sweep over the extended
+sigma grid [0.0, 0.01, 0.05, 0.1, 0.25, 0.5,
+1.0, 1.5, 2.0, 3.0] — the 5-copy mean is too
+noisy for a 0.05 plateau band.
+
+(xcviii) durable fix: the test's floor pins are
+widened from a 5% relative band around 6.57e-09
+to an order-of-magnitude band [1e-9, 1e-7] — the
+floor is a magnitude, not a constant. It moved
+3.5x between NumPy/LAPACK builds and turned
+the CI red in v0.29.0; measured 6.57e-09 under
+NumPy 2.4.6 and 9.19e-09 under NumPy 1.26.4,
+both inside the band, and the test now passes
+on both environments. The claim's 1e-12 bar
+(ORBIT_TOL) and the FAIL verdict are unchanged:
+the floor (~1e-8) stays above the bar on every
+build. The CI workflow pins NumPy to 2.4.6 as
+secondary hardening; the band, not the pin, is
+the durable fix.
+
+What it does not say: nothing here measures
+consciousness, empathy in a human, or any theory
+of consciousness; it measures a synthetic
+classical emulation, under a preregistration
+written before the evaluation run, on the frozen
+seed set from (cx). The (cx) Pearson values on
+these seeds are already on the record — that is
+disclosed in the preregistration — and the P2/P3
+quantities themselves (n=200 Pearson, sigma >
+1.0 plateau values) had never been measured on
+these seeds. The (cviii) verdict (PASS, as
+stated), the (xci) verdict (FAIL, honest), the
+(xcii) verdict (FAIL, honest), the (xxxii)
+verdict (FAIL, honest) and the (xcviii) verdict
+(FAIL, honest) stand unchanged. No threshold was
+moved to force a pass. Classical emulation
+throughout; Faggin's metaphysics stays
+interpretive. No scalar Φ is computed anywhere;
+E = hν is not used anywhere in this build; no
+new physics is imported.

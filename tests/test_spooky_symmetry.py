@@ -30,6 +30,17 @@ stored Pearson <= -0.90. Measured: a TIE, 3/5
 vs 3/5 — V4-full [2718, 31415, 51977], plain
 n=20 [2718, 31415, 40961]. No worsened seed.
 See docs/preregistration-v0.29.0.md.
+
+Claims (cxi)-(cxii) (v0.30.0, Faggin P2/P3, same
+frozen seeds): (cxi) plain n=200 passes 5/5 vs
+V4-full 3/5 — the copy-count reading confirmed,
+the (xxxii) miss was finite-sample noise. (cxii)
+FAILS honestly: the plateau level is reached by
+sigma = 3.0 on all 5 seeds, but mean D is not
+flat from sigma = 1.0 to 3.0 (0.054-0.069 > the
+0.05 bar) — the D curve is still descending at
+sigma = 1.0, while C is flat. See
+docs/preregistration-v0.30.0.md.
 """
 
 import math
@@ -240,3 +251,119 @@ def test_claim_cx_passes(cx_rows):
             v4, abs=1e-4)
         assert r["n20_pearson"] == pytest.approx(
             n20, abs=1e-4)
+
+
+# ---------------------------------------------------------------------------
+# Claims (cxi)-(cxii): Faggin P2/P3 (v0.30.0)
+# ---------------------------------------------------------------------------
+
+FROZEN_P2_P3_SEEDS = (2718, 31415, 40961, 51977, 65521)
+
+
+@pytest.fixture(scope="module")
+def n200_rows():
+    return sp.fresh_n200_table(seeds=FROZEN_P2_P3_SEEDS)
+
+
+@pytest.fixture(scope="module")
+def plateau_rows():
+    return sp.plateau_table(seeds=FROZEN_P2_P3_SEEDS)
+
+
+def test_claim_cxi_n200_passes(n200_rows):
+    # (cxi) P2, preregistered in
+    # docs/preregistration-v0.30.0.md: PASS iff plain
+    # n=200 passes >= as many of the 5 frozen seeds
+    # as V4-full on stored Pearson <= -0.90.
+    # Measured: n=200 passes 5/5 — every seed — vs
+    # V4-full 3/5. The copy-count reading is
+    # confirmed: with 200 copies the (xxxii) miss
+    # disappears entirely, so the miss was
+    # finite-sample noise, not saturation, and the
+    # V4-full rescue was (at least in part) a
+    # copy-count effect. 8-bar alongside, not gated:
+    # V4+cal 2/5, n=200 5/5.
+    v4_passing = sorted(r["seed"] for r in n200_rows
+                        if r["v4_passes"])
+    n200_passing = sorted(r["seed"] for r in n200_rows
+                          if r["n200_passes"])
+    n20_passing = sorted(r["seed"] for r in n200_rows
+                         if r["n20_passes"])
+    # The V4-full reference reproduces (cx).
+    assert v4_passing == [2718, 31415, 51977]
+    assert n20_passing == [2718, 31415, 40961]
+    assert len(v4_passing) == 3
+    assert len(n20_passing) == 3
+    # The preregistered bar: n=200 passes >= as many
+    # as V4-full.
+    assert n200_passing == [2718, 31415, 40961, 51977, 65521]
+    assert len(n200_passing) == 5
+    assert len(n200_passing) >= len(v4_passing)
+    # The full 8-bar check: V4+cal 2/5, n=200 5/5.
+    assert sum(1 for r in n200_rows
+               if r["v4_8bar_passes"]) == 2
+    assert sum(1 for r in n200_rows
+               if r["n200_8bar_passes"]) == 5
+    # Per-seed stored Pearson, reproducibility to 1e-4.
+    expected = {
+        2718: (-0.8991, -0.9240, -0.9405, -0.9172),
+        31415: (-0.9057, -0.9095, -0.9005, -0.9178),
+        40961: (-0.9304, -0.8922, -0.9370, -0.9284),
+        51977: (-0.7677, -0.9213, -0.8697, -0.9330),
+        65521: (-0.8661, -0.8398, -0.8970, -0.9334),
+    }
+    for r in n200_rows:
+        plain, v4, n20, n200 = expected[r["seed"]]
+        assert r["plain_pearson"] == pytest.approx(
+            plain, abs=1e-4)
+        assert r["v4_pearson"] == pytest.approx(
+            v4, abs=1e-4)
+        assert r["n20_pearson"] == pytest.approx(
+            n20, abs=1e-4)
+        assert r["n200_pearson"] == pytest.approx(
+            n200, abs=1e-4)
+
+
+def test_claim_cxii_plateau_fails_honestly(plateau_rows):
+    # (cxii) P3, preregistered in
+    # docs/preregistration-v0.30.0.md: FAILS honestly.
+    # The level leg passes on all 5 seeds (by sigma =
+    # 3.0 both D and C sit at the random-state level,
+    # within 0.05 of 0.5), but the flatness leg fails
+    # on all 5: mean D is still 0.55-0.59 at sigma =
+    # 1.0 and drifts down 0.054-0.069 by sigma = 3.0,
+    # above the 0.05 bar. The D curve is NOT flat by
+    # sigma = 1.0; the C curve is (flat 0.002-0.038).
+    # The decomposition is the finding: the plateau
+    # level is reached by sigma = 3.0, but D is
+    # still descending at sigma = 1.0. The bar was
+    # not moved — the D flatness misses it by
+    # 0.004-0.019, a thin but real miss (5-7x the
+    # ~0.01 standard error of the 200-copy mean).
+    assert all(r["level_passes"] for r in plateau_rows)
+    assert not any(r["flatness_passes"] for r in plateau_rows)
+    # Per-seed values, reproducibility to 1e-4.
+    expected = {
+        2718: (0.5663, 0.4891, 0.5058, 0.4721),
+        31415: (0.5518, 0.5139, 0.4910, 0.5117),
+        40961: (0.5766, 0.4946, 0.5224, 0.4786),
+        51977: (0.5948, 0.4678, 0.5263, 0.5060),
+        65521: (0.5805, 0.4740, 0.5264, 0.5018),
+    }
+    for r in plateau_rows:
+        d1, c1, d3, c3 = expected[r["seed"]]
+        assert r["mean_D_sigma_1"] == pytest.approx(
+            d1, abs=1e-4)
+        assert r["mean_C_sigma_1"] == pytest.approx(
+            c1, abs=1e-4)
+        assert r["mean_D_sigma_3"] == pytest.approx(
+            d3, abs=1e-4)
+        assert r["mean_C_sigma_3"] == pytest.approx(
+            c3, abs=1e-4)
+        # Flatness: D fails the 0.05 bar on every seed,
+        # C passes it on every seed.
+        assert r["flat_D"] > 0.05
+        assert r["flat_C"] <= 0.05
+        # Level: both within 0.05 of 0.5 on every seed.
+        assert r["level_D"] <= 0.05
+        assert r["level_C"] <= 0.05

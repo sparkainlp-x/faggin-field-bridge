@@ -21,8 +21,14 @@ estimator itself is exact (D to 1e-16, relabelling
 to 2.22e-16), but the density-matrix concurrence
 at the degenerate equal superposition carries
 ~1e-8 of eigendecomposition noise (worst sigma = 0
-error 6.57e-09, worst Z2-vs-pair difference
-8.44e-09). The bar was not moved to force a pass.
+error 6.57e-09 under NumPy 2.4.6, 9.19e-09 under
+NumPy 1.26.4; worst Z2-vs-pair difference
+8.44e-09). v0.30.0 widens the floor pins to an
+order-of-magnitude band [1e-9, 1e-7] — the floor
+is a magnitude, not a constant (it moved 3.5x
+between NumPy/LAPACK builds and turned the CI
+red in v0.29.0). The bar was not moved to force
+a pass.
 The (xci), (xcii) and (xxxii) verdicts stay FAIL
 on the record as originally stated. See
 docs/preregistration-v0.27.0.md.
@@ -163,11 +169,20 @@ def test_claim_xcviii_fails_honestly(verdicts):
     assert claim["checks"]["relabel_invariant"] is True
     assert claim["checks"]["sigma0_exact"] is False
     assert claim["checks"]["z2_equals_pair_average"] is False
-    assert claim["worst_sigma0_error"] == pytest.approx(
-        6.57e-09, rel=0.05)
+    # v0.30.0 durable fix: the floor is a magnitude,
+    # not a constant. It was pinned at 6.57e-09 with
+    # a 5% relative band, and it moved 3.5x between
+    # NumPy/LAPACK builds (CI red in v0.29.0);
+    # measured 6.57e-09 under NumPy 2.4.6 and
+    # 9.19e-09 under NumPy 1.26.4. The pins below
+    # are now an order-of-magnitude band, [1e-9,
+    # 1e-7] — the floor must be order 1e-8. The
+    # claim's 1e-12 bar and the FAIL verdict are
+    # unchanged: the floor stays above the bar on
+    # every build.
+    assert 1e-09 <= claim["worst_sigma0_error"] <= 1e-07
     assert claim["worst_relabel_change"] <= 1e-12
-    assert claim["worst_pair_difference"] == pytest.approx(
-        8.44e-09, rel=0.05)
+    assert 1e-09 <= claim["worst_pair_difference"] <= 1e-07
     # The floor is in the density-matrix concurrence, not
     # in the orbit code: D is exact, concurrence_pure is
     # exact to ~1e-16, and only concurrence(density_matrix)
@@ -178,8 +193,8 @@ def test_claim_xcviii_fails_honestly(verdicts):
     psi = np.real(oc.slide_state(math.pi / 4))
     assert abs(sk.self_knowing_factor(psi) - 0.5) <= 1e-15
     assert abs(te.concurrence_pure(psi) - 0.5) <= 1e-15
-    assert abs(te.concurrence(te.density_matrix(psi)) - 0.5) \
-        == pytest.approx(6.54e-09, rel=0.05)
+    assert 1e-09 <= abs(
+        te.concurrence(te.density_matrix(psi)) - 0.5) <= 1e-07
 
 
 # ---------------------------------------------------------------------------
